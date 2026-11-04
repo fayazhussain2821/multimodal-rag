@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "multimodal-rag"
+version = "0.1.0"
+description = "Enterprise multimodal multi-source RAG over PDFs, images, CSVs, and SQL databases"
+readme = "ROADMAP.md"
+requires-python = ">=3.11"
+# Floors are the versions this project was verified against (Python 3.13, macOS arm64).
+dependencies = [
+    "fastapi>=0.141",
+    "uvicorn>=0.53",
+    "python-multipart>=0.0.32",
+    "qdrant-client>=1.19",
+    "duckdb>=1.5",
+    "sqlglot>=30.18",
+    "docling>=2.128",
+    "pillow>=12.3",
+    "sentence-transformers>=6.0",
+    "rank_bm25>=0.2.2",
+    "pydantic>=2.13",
+    "pydantic-settings>=2.15",
+    "pytest>=9.1",
+    "pytest-asyncio>=1.4",
+    "httpx>=0.28",
+    "anthropic>=0.75",
+    "openai>=2.0",
+    "streamlit>=1.64",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "docling: runs the real Docling PDF pipeline (downloads layout models on first run; deselect with -m 'not docling')",
+    "models: loads real embedding models (downloads them on first run; deselect with -m 'not models')",
+]
+filterwarnings = [
+    # Docling 2.128 hashes its pipeline options with model_dump_json(), which serialises its own
+    # deprecated force_full_page_ocr computed field. Nothing here sets that field, so there is
+    # nothing to migrate; remove this line once Docling stops emitting the warning.
+    "ignore:`force_full_page_ocr` is deprecated:DeprecationWarning",
+]

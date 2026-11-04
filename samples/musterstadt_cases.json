@@ -1,0 +1,167 @@
+[
+  {
+    "id": "01-exact-code",
+    "question": "Which form do I use to extend a residence permit?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "musterstadt_handbook.pdf, Page 2"
+    ],
+    "reference_answer": "Use form A-27, together with one biometric photo and your current permit.",
+    "required_values": [
+      "A-27"
+    ]
+  },
+  {
+    "id": "02-paraphrase",
+    "question": "How much does it cost to renew my residence permit?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "musterstadt_handbook.pdf, Page 2"
+    ],
+    "reference_answer": "The fee for extension is 93 euros.",
+    "required_values": [
+      "93"
+    ]
+  },
+  {
+    "id": "03-deadline",
+    "question": "How soon after moving in do I have to register my new address?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "musterstadt_handbook.pdf, Page 1"
+    ],
+    "reference_answer": "You must register within 14 days of moving in.",
+    "required_values": [
+      "14"
+    ]
+  },
+  {
+    "id": "04-hours",
+    "question": "When is the Citizens Office open on Thursday afternoon?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "musterstadt_handbook.pdf, Page 1"
+    ],
+    "reference_answer": "On Thursdays it is also open from 14:00 to 18:00.",
+    "required_values": [
+      "18"
+    ]
+  },
+  {
+    "id": "05-exact-code",
+    "question": "What is form W-3?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "musterstadt_handbook.pdf, Page 1"
+    ],
+    "reference_answer": "Form W-3 is the landlord confirmation, filled in and signed by the landlord to confirm that you have moved in.",
+    "required_values": [
+      "landlord"
+    ]
+  },
+  {
+    "id": "06-waste",
+    "question": "How often is paper waste collected?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "musterstadt_handbook.pdf, Page 2"
+    ],
+    "reference_answer": "Paper and cardboard are collected every 4 weeks.",
+    "required_values": [
+      "4 weeks"
+    ]
+  },
+  {
+    "id": "07-waste",
+    "question": "How much bulky waste can I have collected for free?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "musterstadt_handbook.pdf, Page 2"
+    ],
+    "reference_answer": "Up to 3 cubic metres, free of charge, twice a year.",
+    "required_values": [
+      "3"
+    ]
+  },
+  {
+    "id": "08-table",
+    "question": "What is the yearly fee for a resident parking permit?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "musterstadt_handbook.pdf, Page 3"
+    ],
+    "reference_answer": "A resident parking permit costs 30 euros per year.",
+    "required_values": [
+      "30"
+    ]
+  },
+  {
+    "id": "09-table",
+    "question": "How long does a dog registration take to process?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "musterstadt_handbook.pdf, Page 3"
+    ],
+    "reference_answer": "Dog registration takes 10 working days.",
+    "required_values": [
+      "10"
+    ]
+  },
+  {
+    "id": "10-german",
+    "question": "Wie hoch ist die Hundesteuer für einen weiteren Hund?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "musterstadt_handbook.pdf, Page 4"
+    ],
+    "reference_answer": "Für jeden weiteren Hund beträgt die Steuer 144 Euro pro Jahr.",
+    "required_values": [
+      "144"
+    ]
+  },
+  {
+    "id": "11-cross-language",
+    "question": "How much is the dog tax for a second dog?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "musterstadt_handbook.pdf, Page 4"
+    ],
+    "reference_answer": "The tax for each additional dog is 144 euros per year.",
+    "required_values": [
+      "144"
+    ]
+  },
+  {
+    "id": "12-complaints",
+    "question": "How quickly does the city answer a written complaint?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "musterstadt_handbook.pdf, Page 4"
+    ],
+    "reference_answer": "Written complaints are answered within 10 working days.",
+    "required_values": [
+      "10"
+    ]
+  },
+  {
+    "id": "13-not-covered",
+    "question": "What is the fee for a marriage certificate?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [],
+    "reference_answer": "",
+    "required_values": []
+  }
+]

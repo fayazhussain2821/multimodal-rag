@@ -1,0 +1,23 @@
+# Environments and secrets
+.venv/
+.env
+
+# Runtime data: uploads, extracted images, BM25/Qdrant/DuckDB stores
+data/
+
+# Python build and tool caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local agent instructions: kept on disk, not published
+CLAUDE.md
+
+# OS
+.DS_Store
+Claude outputs/
