@@ -13,41 +13,111 @@
       "config": "dense",
       "cases": 34,
       "hit@1": 0.676,
+      "hit@1_ci": [
+        0.529,
+        0.824
+      ],
       "hit@k": 0.912,
+      "hit@k_ci": [
+        0.794,
+        1.0
+      ],
       "mrr@k": 0.78,
-      "latency_ms": 36.9
+      "mrr@k_ci": [
+        0.66,
+        0.888
+      ],
+      "latency_ms": 43.7,
+      "latency_p95_ms": 50.1,
+      "latency_mean_ms": 44.4
     },
     {
       "config": "bm25",
       "cases": 34,
       "hit@1": 0.588,
+      "hit@1_ci": [
+        0.412,
+        0.765
+      ],
       "hit@k": 0.941,
+      "hit@k_ci": [
+        0.853,
+        1.0
+      ],
       "mrr@k": 0.726,
-      "latency_ms": 1.9
+      "mrr@k_ci": [
+        0.607,
+        0.839
+      ],
+      "latency_ms": 1.9,
+      "latency_p95_ms": 2.8,
+      "latency_mean_ms": 1.9
     },
     {
       "config": "dense+bm25",
       "cases": 34,
       "hit@1": 0.647,
+      "hit@1_ci": [
+        0.471,
+        0.794
+      ],
       "hit@k": 0.941,
+      "hit@k_ci": [
+        0.853,
+        1.0
+      ],
       "mrr@k": 0.777,
-      "latency_ms": 31.8
+      "mrr@k_ci": [
+        0.664,
+        0.882
+      ],
+      "latency_ms": 45.0,
+      "latency_p95_ms": 56.2,
+      "latency_mean_ms": 43.5
     },
     {
       "config": "dense+bm25+rerank",
       "cases": 34,
       "hit@1": 0.912,
+      "hit@1_ci": [
+        0.794,
+        1.0
+      ],
       "hit@k": 1.0,
+      "hit@k_ci": [
+        1.0,
+        1.0
+      ],
       "mrr@k": 0.944,
-      "latency_ms": 2307.7
+      "mrr@k_ci": [
+        0.875,
+        1.0
+      ],
+      "latency_ms": 1919.3,
+      "latency_p95_ms": 2052.6,
+      "latency_mean_ms": 1865.0
     },
     {
       "config": "full",
       "cases": 34,
       "hit@1": 0.912,
+      "hit@1_ci": [
+        0.794,
+        1.0
+      ],
       "hit@k": 1.0,
+      "hit@k_ci": [
+        1.0,
+        1.0
+      ],
       "mrr@k": 0.944,
-      "latency_ms": 2339.1
+      "mrr@k_ci": [
+        0.875,
+        1.0
+      ],
+      "latency_ms": 2039.5,
+      "latency_p95_ms": 2284.5,
+      "latency_mean_ms": 1999.5
     }
   ],
   "by_category": {
@@ -162,6 +232,120 @@
       }
     }
   },
+  "comparisons": [
+    {
+      "baseline": "dense",
+      "candidate": "dense+bm25",
+      "hit@1": {
+        "diff": -0.029,
+        "ci": [
+          -0.118,
+          0.059
+        ],
+        "detected": false
+      },
+      "hit@k": {
+        "diff": 0.029,
+        "ci": [
+          0.0,
+          0.088
+        ],
+        "detected": false
+      },
+      "mrr@k": {
+        "diff": -0.003,
+        "ci": [
+          -0.069,
+          0.057
+        ],
+        "detected": false
+      }
+    },
+    {
+      "baseline": "bm25",
+      "candidate": "dense+bm25",
+      "hit@1": {
+        "diff": 0.059,
+        "ci": [
+          -0.088,
+          0.235
+        ],
+        "detected": false
+      },
+      "hit@k": {
+        "diff": 0.0,
+        "ci": [
+          -0.118,
+          0.118
+        ],
+        "detected": false
+      },
+      "mrr@k": {
+        "diff": 0.05,
+        "ci": [
+          -0.069,
+          0.169
+        ],
+        "detected": false
+      }
+    },
+    {
+      "baseline": "dense+bm25",
+      "candidate": "dense+bm25+rerank",
+      "hit@1": {
+        "diff": 0.265,
+        "ci": [
+          0.088,
+          0.441
+        ],
+        "detected": true
+      },
+      "hit@k": {
+        "diff": 0.059,
+        "ci": [
+          0.0,
+          0.147
+        ],
+        "detected": false
+      },
+      "mrr@k": {
+        "diff": 0.167,
+        "ci": [
+          0.054,
+          0.279
+        ],
+        "detected": true
+      }
+    },
+    {
+      "baseline": "dense+bm25+rerank",
+      "candidate": "full",
+      "hit@1": {
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "detected": false
+      },
+      "hit@k": {
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "detected": false
+      },
+      "mrr@k": {
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "detected": false
+      }
+    }
+  ],
   "per_case_rank": {
     "dense": {
       "01-table-net-sales": 1,
