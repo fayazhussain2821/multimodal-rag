@@ -1,9 +1,14 @@
 from __future__ import annotations
 
+import pytest
+
 from app.evaluation.ablation import (
+    COMPARISONS,
     CONFIGURATIONS,
     ConfigResult,
     category_table,
+    compare_configurations,
+    comparison_table,
     first_match_rank,
     markdown_table,
 )
@@ -31,7 +36,28 @@ def test_summary_metrics() -> None:
     assert s["hit@1"] == 0.25
     assert s["hit@k"] == 0.75
     assert s["mrr@k"] == round((1 + 0.5 + 0.25) / 4, 3)
-    assert s["latency_ms"] == 25.0
+    assert s["latency_ms"] == 25.0  # median
+    assert s["latency_mean_ms"] == 25.0
+    assert s["latency_p95_ms"] == pytest.approx(38.5)
+    lower, upper = s["hit@k_ci"]
+    assert lower <= s["hit@k"] <= upper
+
+
+def test_compare_configurations_follows_comparison_order() -> None:
+    results = [
+        ConfigResult("dense", ranks=[None] * 10),
+        ConfigResult("bm25", ranks=[1] * 10),
+        ConfigResult("dense+bm25", ranks=[1] * 10),
+    ]
+    rows = compare_configurations(results)
+    assert [(row["baseline"], row["candidate"]) for row in rows] == [("dense", "dense+bm25"), ("bm25", "dense+bm25")]
+    assert rows[0]["hit@1"]["diff"] == 1.0 and rows[0]["hit@1"]["detected"]
+    assert rows[1]["hit@1"]["diff"] == 0.0 and not rows[1]["hit@1"]["detected"]
+    assert "dense → dense+bm25" in comparison_table(rows, 5)
+
+
+def test_comparisons_only_name_known_configurations() -> None:
+    assert all(a in CONFIGURATIONS and b in CONFIGURATIONS for a, b in COMPARISONS)
 
 
 def test_markdown_table_has_one_row_per_config() -> None:

@@ -16,7 +16,13 @@ at the top ``k`` passages that would be handed to the generator (``RERANK_TOP_K`
 * **hit@1**  – the right page is the very first passage
 * **hit@k**  – the right page is anywhere in the top k (did the generator get the evidence at all?)
 * **MRR@k**  – mean of 1/rank of the first correct passage (0 when it is missing); rewards ranking it high
-* **latency** – mean wall-clock time of one search, in milliseconds
+* **latency** – median and 95th-percentile wall-clock time of one search, in milliseconds. One
+  untimed warm-up search runs first, so model loading is not counted as query time.
+
+hit@1 and hit@k come with 95% bootstrap intervals, and each step that adds a component is
+compared with the step before it by a paired bootstrap on the same questions (see
+``app.evaluation.stats``). With a few dozen questions, gaps of one or two questions are noise;
+the comparison table marks which differences the data can actually resolve.
 
 Cases without golden anchors (questions the corpus cannot answer) are skipped,
 since there is no correct page to find.
@@ -56,6 +62,7 @@ from app.core.config import Settings, get_settings
 from app.core.files import atomic_write_bytes
 from app.core.logging import configure_logging, get_logger
 from app.evaluation.benchmark import BenchmarkCase
+from app.evaluation.stats import bootstrap_ci, detected, format_interval, paired_bootstrap, scores
 from app.retrieval.bm25_index import BM25Index
 from app.retrieval.hybrid_search import HybridSearchCoordinator
 from app.retrieval.reranker import CrossEncoderReranker
@@ -75,6 +82,14 @@ CONFIGURATIONS: dict[str, dict[str, Any]] = {
     "dense+bm25+rerank": {"RETRIEVAL_SOURCES": {"dense", "sparse"}, "RERANKER_ENABLED": True},
     "full": {"RETRIEVAL_SOURCES": {"dense", "sparse", "visual"}, "RERANKER_ENABLED": True},
 }
+
+# (baseline, candidate): what each step adds. Compared question by question.
+COMPARISONS: list[tuple[str, str]] = [
+    ("dense", "dense+bm25"),  # does adding BM25 help dense search?
+    ("bm25", "dense+bm25"),  # does adding dense search help BM25?
+    ("dense+bm25", "dense+bm25+rerank"),  # does the cross-encoder help?
+    ("dense+bm25+rerank", "full"),  # does CLIP visual search help?
+]
 
 
 # =============================================================================
@@ -100,18 +115,21 @@ class ConfigResult:
     latencies_ms: list[float] = field(default_factory=list)
     per_case: dict[str, int | None] = field(default_factory=dict)
 
-    def summary(self) -> dict[str, float | int | str]:
+    def summary(self) -> dict[str, Any]:
         n = len(self.ranks)
         if n == 0:
             return {"config": self.name, "cases": 0}
-        return {
-            "config": self.name,
-            "cases": n,
-            "hit@1": round(sum(rank == 1 for rank in self.ranks) / n, 3),
-            "hit@k": round(sum(rank is not None for rank in self.ranks) / n, 3),
-            "mrr@k": round(sum(1 / rank for rank in self.ranks if rank is not None) / n, 3),
-            "latency_ms": round(sum(self.latencies_ms) / len(self.latencies_ms), 1),
-        }
+        result: dict[str, Any] = {"config": self.name, "cases": n}
+        for metric in ("hit@1", "hit@k", "mrr@k"):
+            mean, lower, upper = bootstrap_ci(scores(self.ranks, metric))
+            result[metric] = round(mean, 3)
+            result[f"{metric}_ci"] = [round(lower, 3), round(upper, 3)]
+        latencies = sorted(self.latencies_ms)
+        if latencies:
+            result["latency_ms"] = round(_quantile(latencies, 0.5), 1)  # median
+            result["latency_p95_ms"] = round(_quantile(latencies, 0.95), 1)
+            result["latency_mean_ms"] = round(sum(latencies) / len(latencies), 1)
+        return result
 
 
     def by_category(self) -> dict[str, dict[str, float | int]]:
@@ -126,6 +144,48 @@ class ConfigResult:
             }
             for category, ranks in groups.items()
         }
+
+
+def _quantile(sorted_values: Sequence[float], q: float) -> float:
+    position = q * (len(sorted_values) - 1)
+    lower = int(position)
+    upper = min(lower + 1, len(sorted_values) - 1)
+    return sorted_values[lower] + (sorted_values[upper] - sorted_values[lower]) * (position - lower)
+
+
+def compare_configurations(results: Sequence[ConfigResult]) -> list[dict[str, Any]]:
+    """Paired bootstrap for every (baseline, candidate) pair in COMPARISONS that was run."""
+    by_name = {result.name: result for result in results}
+    rows = []
+    for baseline, candidate in COMPARISONS:
+        if baseline not in by_name or candidate not in by_name:
+            continue
+        row: dict[str, Any] = {"baseline": baseline, "candidate": candidate}
+        for metric in ("hit@1", "hit@k", "mrr@k"):
+            diff, lower, upper = paired_bootstrap(
+                scores(by_name[baseline].ranks, metric), scores(by_name[candidate].ranks, metric)
+            )
+            row[metric] = {"diff": round(diff, 3), "ci": [round(lower, 3), round(upper, 3)], "detected": detected(lower, upper)}
+        rows.append(row)
+    return rows
+
+
+def comparison_table(rows: Sequence[dict[str, Any]], k: int) -> str:
+    if not rows:
+        return ""
+    lines = [
+        "What each step adds (paired bootstrap, 95% interval; * = interval excludes 0)",
+        "",
+        f"| change | Δ hit@1 | Δ hit@{k} | Δ MRR@{k} |",
+        "|---|---|---|---|",
+    ]
+    for row in rows:
+        cells = []
+        for metric in ("hit@1", "hit@k", "mrr@k"):
+            cell = row[metric]
+            cells.append(format_interval(cell["diff"], *cell["ci"], signed=True) + (" *" if cell["detected"] else ""))
+        lines.append(f"| {row['baseline']} → {row['candidate']} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
 
 
 def category_table(results: Sequence[ConfigResult], k: int) -> str:
@@ -150,15 +210,19 @@ def category_table(results: Sequence[ConfigResult], k: int) -> str:
 
 def markdown_table(results: Sequence[ConfigResult], k: int) -> str:
     lines = [
-        f"| configuration | hit@1 | hit@{k} | MRR@{k} | mean latency (ms) |",
-        "|---|---|---|---|---|",
+        f"| configuration | hit@1 [95% CI] | hit@{k} [95% CI] | MRR@{k} | median latency (ms) | p95 latency (ms) |",
+        "|---|---|---|---|---|---|",
     ]
     for result in results:
         s = result.summary()
         if not s.get("cases"):
-            lines.append(f"| {result.name} | – | – | – | – |")
+            lines.append(f"| {result.name} | – | – | – | – | – |")
             continue
-        lines.append(f"| {s['config']} | {s['hit@1']:.3f} | {s['hit@k']:.3f} | {s['mrr@k']:.3f} | {s['latency_ms']} |")
+        lines.append(
+            f"| {s['config']} | {format_interval(s['hit@1'], *s['hit@1_ci'])} | "
+            f"{format_interval(s['hit@k'], *s['hit@k_ci'])} | {s['mrr@k']:.3f} | "
+            f"{s.get('latency_ms', '–')} | {s.get('latency_p95_ms', '–')} |"
+        )
     return "\n".join(lines)
 
 
@@ -197,9 +261,12 @@ async def run_configuration(
     settings = base.model_copy(update=overrides)
     coordinator = HybridSearchCoordinator(store, bm25, settings, reranker=CrossEncoderReranker(settings))
     result = ConfigResult(name)
-    for case in cases:
-        if not case.golden_anchors:
-            continue
+    answerable = [case for case in cases if case.golden_anchors]
+    if answerable:
+        # Untimed warm-up: the first search loads models (e.g. the cross-encoder) that would
+        # otherwise land in the first query's latency.
+        await coordinator.search(answerable[0].question, tenant_id=ABLATION_TENANT)
+    for case in answerable:
         started = time.perf_counter()
         search = await coordinator.search(case.question, tenant_id=ABLATION_TENANT)
         result.latencies_ms.append((time.perf_counter() - started) * 1000)
@@ -240,6 +307,8 @@ async def _main(arguments: argparse.Namespace) -> int:
     k = settings.RERANK_TOP_K
     table = markdown_table(results, k)
     breakdown = category_table(results, k)
+    comparisons = compare_configurations(results)
+    steps = comparison_table(comparisons, k)
     # Record what produced these numbers: a result table without its models and device is not reproducible.
     setup = {
         "workspace": arguments.workspace,
@@ -254,6 +323,7 @@ async def _main(arguments: argparse.Namespace) -> int:
         "setup": setup,
         "summary": [result.summary() for result in results],
         "by_category": {result.name: result.by_category() for result in results},
+        "comparisons": comparisons,
         "per_case_rank": {result.name: result.per_case for result in results},
     }
     output = Path(arguments.output) if arguments.output else settings.DATA_DIR / RESULTS_FILENAME
@@ -262,6 +332,9 @@ async def _main(arguments: argparse.Namespace) -> int:
     print("setup: " + ", ".join(f"{key}={value}" for key, value in setup.items()))  # noqa: T201
     print()  # noqa: T201
     print(table)  # noqa: T201
+    if steps:
+        print()  # noqa: T201
+        print(steps)  # noqa: T201
     if breakdown:
         print()  # noqa: T201
         print(breakdown)  # noqa: T201
