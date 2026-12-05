@@ -29,6 +29,14 @@ Usage::
 
     # later runs can reuse the index
     python -m app.evaluation.ablation --cases samples/musterstadt_cases.json
+
+    # compare embedding models: each needs its own workspace, because an index built
+    # with one model's vectors cannot be searched with another's
+    TEXT_EMBEDDING_MODEL=BAAI/bge-m3 python -m app.evaluation.ablation --workspace ablation-bge-m3 \\
+        --ingest samples/musterstadt_handbook.pdf --cases samples/musterstadt_cases.json
+
+If the cases file gives each question a ``category`` (e.g. ``table``, ``cross-language``),
+results are also broken down per category.
 """
 
 from __future__ import annotations
@@ -56,7 +64,7 @@ from app.retrieval.vector_store import VectorStore
 logger = get_logger(__name__)
 
 ABLATION_TENANT = "ablation"
-ABLATION_DATA_SUBDIR = "ablation"
+DEFAULT_WORKSPACE = "ablation"
 RESULTS_FILENAME = "ablation_results.json"
 
 # name -> settings overrides. Order matters: each row adds one component to the one before it.
@@ -88,6 +96,7 @@ def first_match_rank(anchors: Sequence[str], golden_anchors: Sequence[str]) -> i
 class ConfigResult:
     name: str
     ranks: list[int | None] = field(default_factory=list)
+    categories: list[str] = field(default_factory=list)
     latencies_ms: list[float] = field(default_factory=list)
     per_case: dict[str, int | None] = field(default_factory=dict)
 
@@ -103,6 +112,40 @@ class ConfigResult:
             "mrr@k": round(sum(1 / rank for rank in self.ranks if rank is not None) / n, 3),
             "latency_ms": round(sum(self.latencies_ms) / len(self.latencies_ms), 1),
         }
+
+
+    def by_category(self) -> dict[str, dict[str, float | int]]:
+        groups: dict[str, list[int | None]] = {}
+        for category, rank in zip(self.categories, self.ranks, strict=True):
+            groups.setdefault(category, []).append(rank)
+        return {
+            category: {
+                "cases": len(ranks),
+                "hit@1": round(sum(rank == 1 for rank in ranks) / len(ranks), 3),
+                "hit@k": round(sum(rank is not None for rank in ranks) / len(ranks), 3),
+            }
+            for category, ranks in groups.items()
+        }
+
+
+def category_table(results: Sequence[ConfigResult], k: int) -> str:
+    """hit@1 / hit@k per question category, one column per configuration."""
+    categories = list(dict.fromkeys(category for result in results for category in result.categories))
+    if len(categories) < 2:
+        return ""
+    lines = [
+        "| category | " + " | ".join(result.name for result in results) + " |",
+        "|---|" + "---|" * len(results),
+    ]
+    breakdowns = [result.by_category() for result in results]
+    for category in categories:
+        cells = []
+        for breakdown in breakdowns:
+            row = breakdown.get(category)
+            cells.append("–" if row is None else f"{row['hit@1']:.2f} / {row['hit@k']:.2f}")
+        count = breakdowns[0].get(category, {}).get("cases", 0)
+        lines.append(f"| {category} ({count}) | " + " | ".join(cells) + " |")
+    return f"hit@1 / hit@{k} by question category\n\n" + "\n".join(lines)
 
 
 def markdown_table(results: Sequence[ConfigResult], k: int) -> str:
@@ -149,6 +192,7 @@ async def run_configuration(
     store: VectorStore,
     bm25: BM25Index,
     cases: Sequence[BenchmarkCase],
+    categories: dict[str, str] | None = None,
 ) -> ConfigResult:
     settings = base.model_copy(update=overrides)
     coordinator = HybridSearchCoordinator(store, bm25, settings, reranker=CrossEncoderReranker(settings))
@@ -162,6 +206,7 @@ async def run_configuration(
         anchors = [_anchor(item.hit) for item in search.reranked]
         rank = first_match_rank(anchors, case.golden_anchors)
         result.ranks.append(rank)
+        result.categories.append((categories or {}).get(case.id, "uncategorised"))
         result.per_case[case.id] = rank
     return result
 
@@ -170,13 +215,12 @@ async def _main(arguments: argparse.Namespace) -> int:
     configure_logging("WARNING")
     # A separate workspace, so ablation runs never touch the documents you index through the app.
     # Built as a fresh Settings (not model_copy) so the paths derived from DATA_DIR follow it.
-    settings = Settings(DATA_DIR=get_settings().DATA_DIR / ABLATION_DATA_SUBDIR)
+    settings = Settings(DATA_DIR=get_settings().DATA_DIR / arguments.workspace)
     settings.DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    cases = tuple(
-        BenchmarkCase.model_validate(entry)
-        for entry in json.loads(Path(arguments.cases).read_text(encoding="utf-8"))
-    )
+    raw_cases = json.loads(Path(arguments.cases).read_text(encoding="utf-8"))
+    cases = tuple(BenchmarkCase.model_validate(entry) for entry in raw_cases)
+    categories = {entry["id"]: entry["category"] for entry in raw_cases if "category" in entry}
     store = VectorStore(settings)
     bm25 = BM25Index(settings)
     try:
@@ -187,22 +231,40 @@ async def _main(arguments: argparse.Namespace) -> int:
         results = []
         for name in selected:
             print(f"running {name} ...")  # noqa: T201 - CLI output
-            results.append(await run_configuration(name, CONFIGURATIONS[name], settings, store, bm25, cases))
+            results.append(
+                await run_configuration(name, CONFIGURATIONS[name], settings, store, bm25, cases, categories)
+            )
     finally:
         await store.close()
 
     k = settings.RERANK_TOP_K
     table = markdown_table(results, k)
+    breakdown = category_table(results, k)
+    # Record what produced these numbers: a result table without its models and device is not reproducible.
+    setup = {
+        "workspace": arguments.workspace,
+        "text_embedding_model": settings.TEXT_EMBEDDING_MODEL,
+        "reranker_model": settings.RERANKER_MODEL,
+        "device": settings.EMBEDDING_DEVICE or "auto",
+        "chunk_max_chars": settings.CHUNK_MAX_CHARS,
+    }
     report = {
         "cases_file": arguments.cases,
         "top_k": k,
+        "setup": setup,
         "summary": [result.summary() for result in results],
+        "by_category": {result.name: result.by_category() for result in results},
         "per_case_rank": {result.name: result.per_case for result in results},
     }
     output = Path(arguments.output) if arguments.output else settings.DATA_DIR / RESULTS_FILENAME
     atomic_write_bytes(output, json.dumps(report, indent=2).encode("utf-8"))
     print()  # noqa: T201
+    print("setup: " + ", ".join(f"{key}={value}" for key, value in setup.items()))  # noqa: T201
+    print()  # noqa: T201
     print(table)  # noqa: T201
+    if breakdown:
+        print()  # noqa: T201
+        print(breakdown)  # noqa: T201
     print(f"\nfull report: {output}")  # noqa: T201
     return 0
 
@@ -211,8 +273,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Compare retrieval configurations on a golden question set.")
     parser.add_argument("--cases", required=True, help="JSON file of BenchmarkCase objects")
     parser.add_argument("--ingest", nargs="*", help="PDF files to index into the ablation workspace first")
+    parser.add_argument(
+        "--workspace",
+        default=DEFAULT_WORKSPACE,
+        help="folder under DATA_DIR holding this run's index; use one per embedding model",
+    )
     parser.add_argument("--only", nargs="*", choices=list(CONFIGURATIONS), help="run only these configurations")
-    parser.add_argument("--output", help=f"where to write the JSON report (default: DATA_DIR/ablation/{RESULTS_FILENAME})")
+    parser.add_argument("--output", help=f"where to write the JSON report (default: DATA_DIR/<workspace>/{RESULTS_FILENAME})")
     return asyncio.run(_main(parser.parse_args()))
 
 

@@ -1,6 +1,12 @@
 from __future__ import annotations
 
-from app.evaluation.ablation import CONFIGURATIONS, ConfigResult, first_match_rank, markdown_table
+from app.evaluation.ablation import (
+    CONFIGURATIONS,
+    ConfigResult,
+    category_table,
+    first_match_rank,
+    markdown_table,
+)
 
 
 def test_first_match_rank_finds_first_correct_page() -> None:
@@ -37,3 +43,25 @@ def test_markdown_table_has_one_row_per_config() -> None:
 
 def test_configurations_add_one_component_at_a_time() -> None:
     assert list(CONFIGURATIONS) == ["dense", "bm25", "dense+bm25", "dense+bm25+rerank", "full"]
+
+
+def test_by_category_breakdown() -> None:
+    result = ConfigResult(
+        "x", ranks=[1, None, 3, 1], categories=["table", "table", "cross-language", "cross-language"]
+    )
+    assert result.by_category() == {
+        "table": {"cases": 2, "hit@1": 0.5, "hit@k": 0.5},
+        "cross-language": {"cases": 2, "hit@1": 0.5, "hit@k": 1.0},
+    }
+
+
+def test_category_table_lists_every_category() -> None:
+    a = ConfigResult("a", ranks=[1, 2], categories=["table", "text"])
+    b = ConfigResult("b", ranks=[None, 1], categories=["table", "text"])
+    table = category_table([a, b], 5)
+    assert "| table (1) | 1.00 / 1.00 | 0.00 / 0.00 |" in table
+    assert "| text (1) | 0.00 / 1.00 | 1.00 / 1.00 |" in table
+
+
+def test_category_table_empty_without_categories() -> None:
+    assert category_table([ConfigResult("a", ranks=[1], categories=["uncategorised"])], 5) == ""
