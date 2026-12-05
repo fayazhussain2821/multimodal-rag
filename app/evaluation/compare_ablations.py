@@ -7,8 +7,8 @@ both, the per-question ranks are paired by question id and the difference
 Usage::
 
     python -m app.evaluation.compare_ablations \\
-        results/ablation/2026-12-05-colab-t4/minilm.json \\
-        results/ablation/2026-12-05-colab-t4/bge-m3.json
+        results/ablation/minilm.json \\
+        results/ablation/bge-m3.json
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-# Retrieval ablation — Merck annual report, Colab T4 (2026-12-05)
+# Retrieval ablation — Merck annual report, Colab T4
 
 Produced by `notebooks/colab_ablation.ipynb` at commit `fd0f713`.
 
@@ -71,7 +71,7 @@ bge-m3 = `BAAI/bge-m3` (multilingual, reads up to 8,192 tokens).
   upper bound; a warm-up query and median latency are the fix.
 - **Small sample, no intervals.** One question is 2.9 percentage points of hit@1. Gaps such as
   0.882 vs 0.912 or 0.647 vs 0.676 are one question and should not be read as real differences.
-- **One run.** A MiniLM run on a MacBook CPU earlier the same day gave dense hit@1 0.441 vs 0.412 here
+- **One run.** An earlier MiniLM run on a MacBook CPU gave dense hit@1 0.441 vs 0.412 here
   (one question), so small differences also move between environments.
 - **Retrieval only.** These numbers say whether the evidence reached the generator, not whether the
   final answer was correct.
