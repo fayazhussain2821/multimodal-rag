@@ -1,0 +1,347 @@
+{
+  "cases_file": "samples/eval/merck_cases.json",
+  "top_k": 5,
+  "setup": {
+    "workspace": "ablation-minilm",
+    "text_embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "reranker_model": "BAAI/bge-reranker-large",
+    "device": "cuda",
+    "chunk_max_chars": 1500
+  },
+  "summary": [
+    {
+      "config": "dense",
+      "cases": 34,
+      "hit@1": 0.412,
+      "hit@k": 0.765,
+      "mrr@k": 0.546,
+      "latency_ms": 21.2
+    },
+    {
+      "config": "bm25",
+      "cases": 34,
+      "hit@1": 0.588,
+      "hit@k": 0.941,
+      "mrr@k": 0.726,
+      "latency_ms": 2.2
+    },
+    {
+      "config": "dense+bm25",
+      "cases": 34,
+      "hit@1": 0.5,
+      "hit@k": 0.882,
+      "mrr@k": 0.663,
+      "latency_ms": 21.6
+    },
+    {
+      "config": "dense+bm25+rerank",
+      "cases": 34,
+      "hit@1": 0.882,
+      "hit@k": 0.971,
+      "mrr@k": 0.914,
+      "latency_ms": 2640.4
+    },
+    {
+      "config": "full",
+      "cases": 34,
+      "hit@1": 0.882,
+      "hit@k": 0.971,
+      "mrr@k": 0.914,
+      "latency_ms": 2126.2
+    }
+  ],
+  "by_category": {
+    "dense": {
+      "table": {
+        "cases": 11,
+        "hit@1": 0.273,
+        "hit@k": 0.909
+      },
+      "text": {
+        "cases": 7,
+        "hit@1": 0.429,
+        "hit@k": 0.714
+      },
+      "paraphrase": {
+        "cases": 12,
+        "hit@1": 0.667,
+        "hit@k": 0.833
+      },
+      "cross-language": {
+        "cases": 4,
+        "hit@1": 0.0,
+        "hit@k": 0.25
+      }
+    },
+    "bm25": {
+      "table": {
+        "cases": 11,
+        "hit@1": 0.545,
+        "hit@k": 1.0
+      },
+      "text": {
+        "cases": 7,
+        "hit@1": 0.429,
+        "hit@k": 1.0
+      },
+      "paraphrase": {
+        "cases": 12,
+        "hit@1": 0.833,
+        "hit@k": 1.0
+      },
+      "cross-language": {
+        "cases": 4,
+        "hit@1": 0.25,
+        "hit@k": 0.5
+      }
+    },
+    "dense+bm25": {
+      "table": {
+        "cases": 11,
+        "hit@1": 0.273,
+        "hit@k": 0.909
+      },
+      "text": {
+        "cases": 7,
+        "hit@1": 0.571,
+        "hit@k": 0.857
+      },
+      "paraphrase": {
+        "cases": 12,
+        "hit@1": 0.75,
+        "hit@k": 1.0
+      },
+      "cross-language": {
+        "cases": 4,
+        "hit@1": 0.25,
+        "hit@k": 0.5
+      }
+    },
+    "dense+bm25+rerank": {
+      "table": {
+        "cases": 11,
+        "hit@1": 0.909,
+        "hit@k": 1.0
+      },
+      "text": {
+        "cases": 7,
+        "hit@1": 0.714,
+        "hit@k": 0.857
+      },
+      "paraphrase": {
+        "cases": 12,
+        "hit@1": 0.917,
+        "hit@k": 1.0
+      },
+      "cross-language": {
+        "cases": 4,
+        "hit@1": 1.0,
+        "hit@k": 1.0
+      }
+    },
+    "full": {
+      "table": {
+        "cases": 11,
+        "hit@1": 0.909,
+        "hit@k": 1.0
+      },
+      "text": {
+        "cases": 7,
+        "hit@1": 0.714,
+        "hit@k": 0.857
+      },
+      "paraphrase": {
+        "cases": 12,
+        "hit@1": 0.917,
+        "hit@k": 1.0
+      },
+      "cross-language": {
+        "cases": 4,
+        "hit@1": 1.0,
+        "hit@k": 1.0
+      }
+    }
+  },
+  "per_case_rank": {
+    "dense": {
+      "01-table-net-sales": 1,
+      "02-table-rnd-costs": 4,
+      "03-table-eps": 5,
+      "04-table-cash": 4,
+      "05-table-investing-cf": null,
+      "06-table-goodwill": 1,
+      "07-table-net-debt": 2,
+      "08-table-apac": 1,
+      "09-table-electronics": 2,
+      "10-table-equity-ratio-2021": 5,
+      "11-table-bonds": 3,
+      "12-text-tax-rate": null,
+      "13-text-dividend": null,
+      "14-text-moodys": 2,
+      "15-text-borrowing-cost": 2,
+      "16-text-restricted-cash": 1,
+      "17-text-darmstadt-capex": 1,
+      "18-text-usd-bond": 1,
+      "19-para-family-stake": 1,
+      "20-para-founded": 1,
+      "21-para-ceo": 1,
+      "22-para-erbitux": 2,
+      "23-para-mavenclad": 1,
+      "24-para-surface-sale": 1,
+      "25-para-mygpt": 1,
+      "26-para-rnd-staff": 1,
+      "27-para-launch-center": null,
+      "28-para-pipeline": null,
+      "29-para-new-kpi": 3,
+      "30-para-megasite": 1,
+      "31-de-net-sales": 2,
+      "32-de-dividend": null,
+      "33-de-family-stake": null,
+      "34-de-cork-plant": null
+    },
+    "bm25": {
+      "01-table-net-sales": 1,
+      "02-table-rnd-costs": 2,
+      "03-table-eps": 3,
+      "04-table-cash": 1,
+      "05-table-investing-cf": 3,
+      "06-table-goodwill": 5,
+      "07-table-net-debt": 1,
+      "08-table-apac": 1,
+      "09-table-electronics": 1,
+      "10-table-equity-ratio-2021": 1,
+      "11-table-bonds": 2,
+      "12-text-tax-rate": 4,
+      "13-text-dividend": 2,
+      "14-text-moodys": 2,
+      "15-text-borrowing-cost": 2,
+      "16-text-restricted-cash": 1,
+      "17-text-darmstadt-capex": 1,
+      "18-text-usd-bond": 1,
+      "19-para-family-stake": 1,
+      "20-para-founded": 1,
+      "21-para-ceo": 1,
+      "22-para-erbitux": 1,
+      "23-para-mavenclad": 3,
+      "24-para-surface-sale": 1,
+      "25-para-mygpt": 1,
+      "26-para-rnd-staff": 1,
+      "27-para-launch-center": 1,
+      "28-para-pipeline": 2,
+      "29-para-new-kpi": 1,
+      "30-para-megasite": 1,
+      "31-de-net-sales": 4,
+      "32-de-dividend": null,
+      "33-de-family-stake": null,
+      "34-de-cork-plant": 1
+    },
+    "dense+bm25": {
+      "01-table-net-sales": 1,
+      "02-table-rnd-costs": 3,
+      "03-table-eps": 3,
+      "04-table-cash": 3,
+      "05-table-investing-cf": null,
+      "06-table-goodwill": 3,
+      "07-table-net-debt": 2,
+      "08-table-apac": 1,
+      "09-table-electronics": 1,
+      "10-table-equity-ratio-2021": 2,
+      "11-table-bonds": 2,
+      "12-text-tax-rate": 5,
+      "13-text-dividend": null,
+      "14-text-moodys": 2,
+      "15-text-borrowing-cost": 1,
+      "16-text-restricted-cash": 1,
+      "17-text-darmstadt-capex": 1,
+      "18-text-usd-bond": 1,
+      "19-para-family-stake": 1,
+      "20-para-founded": 1,
+      "21-para-ceo": 1,
+      "22-para-erbitux": 1,
+      "23-para-mavenclad": 2,
+      "24-para-surface-sale": 1,
+      "25-para-mygpt": 1,
+      "26-para-rnd-staff": 1,
+      "27-para-launch-center": 2,
+      "28-para-pipeline": 2,
+      "29-para-new-kpi": 1,
+      "30-para-megasite": 1,
+      "31-de-net-sales": 2,
+      "32-de-dividend": null,
+      "33-de-family-stake": null,
+      "34-de-cork-plant": 1
+    },
+    "dense+bm25+rerank": {
+      "01-table-net-sales": 1,
+      "02-table-rnd-costs": 1,
+      "03-table-eps": 1,
+      "04-table-cash": 1,
+      "05-table-investing-cf": 1,
+      "06-table-goodwill": 1,
+      "07-table-net-debt": 1,
+      "08-table-apac": 3,
+      "09-table-electronics": 1,
+      "10-table-equity-ratio-2021": 1,
+      "11-table-bonds": 1,
+      "12-text-tax-rate": 4,
+      "13-text-dividend": null,
+      "14-text-moodys": 1,
+      "15-text-borrowing-cost": 1,
+      "16-text-restricted-cash": 1,
+      "17-text-darmstadt-capex": 1,
+      "18-text-usd-bond": 1,
+      "19-para-family-stake": 1,
+      "20-para-founded": 1,
+      "21-para-ceo": 1,
+      "22-para-erbitux": 1,
+      "23-para-mavenclad": 1,
+      "24-para-surface-sale": 1,
+      "25-para-mygpt": 1,
+      "26-para-rnd-staff": 1,
+      "27-para-launch-center": 1,
+      "28-para-pipeline": 2,
+      "29-para-new-kpi": 1,
+      "30-para-megasite": 1,
+      "31-de-net-sales": 1,
+      "32-de-dividend": 1,
+      "33-de-family-stake": 1,
+      "34-de-cork-plant": 1
+    },
+    "full": {
+      "01-table-net-sales": 1,
+      "02-table-rnd-costs": 1,
+      "03-table-eps": 1,
+      "04-table-cash": 1,
+      "05-table-investing-cf": 1,
+      "06-table-goodwill": 1,
+      "07-table-net-debt": 1,
+      "08-table-apac": 3,
+      "09-table-electronics": 1,
+      "10-table-equity-ratio-2021": 1,
+      "11-table-bonds": 1,
+      "12-text-tax-rate": 4,
+      "13-text-dividend": null,
+      "14-text-moodys": 1,
+      "15-text-borrowing-cost": 1,
+      "16-text-restricted-cash": 1,
+      "17-text-darmstadt-capex": 1,
+      "18-text-usd-bond": 1,
+      "19-para-family-stake": 1,
+      "20-para-founded": 1,
+      "21-para-ceo": 1,
+      "22-para-erbitux": 1,
+      "23-para-mavenclad": 1,
+      "24-para-surface-sale": 1,
+      "25-para-mygpt": 1,
+      "26-para-rnd-staff": 1,
+      "27-para-launch-center": 1,
+      "28-para-pipeline": 2,
+      "29-para-new-kpi": 1,
+      "30-para-megasite": 1,
+      "31-de-net-sales": 1,
+      "32-de-dividend": 1,
+      "33-de-family-stake": 1,
+      "34-de-cork-plant": 1
+    }
+  }
+}
