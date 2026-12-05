@@ -711,6 +711,34 @@ async def test_hybrid_without_visual(coordinator: HybridSearchCoordinator) -> No
     assert set(result.source_counts) == {"dense", "sparse"}
 
 
+@pytest.mark.parametrize(
+    ("sources", "expected"),
+    [
+        ({"dense"}, {"dense"}),
+        ({"sparse"}, {"sparse"}),
+        ({"dense", "sparse"}, {"dense", "sparse"}),
+    ],
+)
+async def test_hybrid_respects_retrieval_sources(
+    store: VectorStore, tmp_path: Path, sources: set[str], expected: set[str]
+) -> None:
+    settings = Settings(DATA_DIR=tmp_path / "data", RERANKER_ENABLED=False, RETRIEVAL_SOURCES=sources)
+    bm25 = BM25Index(settings)
+    chunks = corpus(settings)
+    await store.upsert_chunks(chunks, tenant_id=TENANT)
+    await bm25.build_index(chunks, tenant_id=TENANT)
+
+    result = await HybridSearchCoordinator(store, bm25, settings).search("EMEA revenue renewals", tenant_id=TENANT)
+
+    assert set(result.source_counts) == expected
+    assert all(set(hit.ranks) <= expected for hit in result.hits)
+
+
+def test_retrieval_sources_must_not_be_empty(tmp_path: Path) -> None:
+    with pytest.raises(ValueError):
+        Settings(DATA_DIR=tmp_path / "data", RETRIEVAL_SOURCES=set())
+
+
 class _FailingBM25(BM25Index):
     async def search(self, *args: object, **kwargs: object) -> list[SearchHit]:
         raise OSError("index volume unavailable")

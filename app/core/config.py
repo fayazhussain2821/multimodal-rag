@@ -74,6 +74,12 @@ class Settings(BaseSettings):
 
     # Retrieval
     RETRIEVAL_CANDIDATES: int = Field(default=50, ge=1, le=1000)
+    # Which retrievers run for a text query. All three by default; drop one to measure what it adds
+    # (an ablation), e.g. RETRIEVAL_SOURCES='["dense"]' for dense-only search. A query image always
+    # runs CLIP image-to-image search regardless of this setting.
+    RETRIEVAL_SOURCES: set[Literal["dense", "sparse", "visual"]] = Field(
+        default_factory=lambda: {"dense", "sparse", "visual"}, min_length=1
+    )
     RRF_K: int = Field(default=60, ge=1)
     FUSION_TOP_K: int = Field(default=25, ge=1, le=1000)
     # CLIP text-to-image search always returns the nearest images, even for queries with no visual

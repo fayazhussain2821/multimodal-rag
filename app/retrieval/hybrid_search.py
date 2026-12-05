@@ -87,10 +87,15 @@ class HybridSearchCoordinator:
             raise ValueError("top_k and candidates must be at least 1")
 
         tasks: dict[str, Awaitable[list[SearchHit]]] = {}
+        sources = self._settings.RETRIEVAL_SOURCES
         if text:
-            tasks["dense"] = self._vector_store.search_text(text, tenant_id=tenant_id, limit=pool, doc_ids=doc_ids)
-            tasks["sparse"] = self._bm25.search(text, pool, tenant_id, doc_ids=doc_ids)
-            if include_visual:
+            if "dense" in sources:
+                tasks["dense"] = self._vector_store.search_text(
+                    text, tenant_id=tenant_id, limit=pool, doc_ids=doc_ids
+                )
+            if "sparse" in sources:
+                tasks["sparse"] = self._bm25.search(text, pool, tenant_id, doc_ids=doc_ids)
+            if include_visual and "visual" in sources:
                 tasks["visual"] = self._vector_store.search_visual_by_text(
                     text,
                     tenant_id=tenant_id,
@@ -102,6 +107,9 @@ class HybridSearchCoordinator:
             tasks["visual_image"] = self._vector_store.search_visual_by_image(
                 query_image, tenant_id=tenant_id, limit=pool, doc_ids=doc_ids
             )
+
+        if not tasks:
+            raise ValueError(f"no retriever enabled for this query (RETRIEVAL_SOURCES={sorted(sources)})")
 
         outcomes = await asyncio.gather(*tasks.values(), return_exceptions=True)
         rankings: dict[str, list[SearchHit]] = {}
