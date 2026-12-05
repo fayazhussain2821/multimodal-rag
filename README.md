@@ -10,6 +10,10 @@ Built with FastAPI, Docling, Qdrant, DuckDB, sqlglot, sentence-transformers and
 rank_bm25. Anthropic and OpenAI are both supported for generation; with no API key the
 system still ingests, retrieves and returns cited evidence.
 
+**Measured, not assumed:** on 34 questions over a 54-page annual report, the cross-encoder
+reranker is the only component with a clearly detectable effect (+27 to +38 points hit@1),
+at a cost of ≈1.9 s per query on a T4 GPU. See [Evaluation](#evaluation-which-retrieval-components-actually-help).
+
 ---
 
 ## Quickstart
@@ -82,6 +86,55 @@ token-budgeted multimodal context with citation anchors → generate a grounded 
 `LIMIT` capped at 100), is regenerated from the parsed tree, re-checked, confirmed as a
 single `SELECT` by DuckDB's own parser, and finally executed on a read-only connection
 with `enable_external_access=false` and a 3-second interrupt.
+
+---
+
+## Evaluation: which retrieval components actually help?
+
+Every retrieval component here — dense search, BM25, Reciprocal Rank Fusion, the cross-encoder
+reranker, CLIP — is a design choice that costs latency and complexity. The ablation in
+`app/evaluation/ablation.py` switches them on one at a time and measures what each adds.
+
+**Setup.** 36 questions (34 answerable) over three sections of the Merck KGaA 2025 Annual Report
+(54 pages, English, table-heavy): exact figures from tables, figures in running text, paraphrased
+questions, German questions over English text, and two the documents cannot answer
+([`samples/eval/`](samples/eval/)). The metric is whether a correct page is among the 5 passages
+handed to the generator. Retrieval only — no LLM is involved. Run on a Colab T4 GPU with two text
+embedding models: `all-MiniLM-L6-v2` (small, English-only) and `bge-m3` (multilingual).
+
+| configuration (bge-m3) | hit@1 [95% CI] | hit@5 [95% CI] | median latency |
+|---|---|---|---|
+| dense | 0.676 [0.529, 0.824] | 0.912 [0.794, 1.000] | 44 ms |
+| BM25 | 0.588 [0.412, 0.765] | 0.941 [0.853, 1.000] | 2 ms |
+| dense + BM25 (RRF) | 0.647 [0.471, 0.794] | 0.941 [0.853, 1.000] | 45 ms |
+| dense + BM25 + reranker | **0.912** [0.794, 1.000] | **1.000** [1.000, 1.000] | 1,919 ms |
+
+Differences are tested question by question with a paired bootstrap; only intervals that exclude
+zero are treated as real:
+
+- **The reranker is the one component with a detectable effect in both setups**: +0.265 hit@1 with
+  bge-m3 and +0.382 with MiniLM. With bge-m3 + reranker, every answerable question had a correct page
+  in the top 5.
+- **bge-m3 beats MiniLM for dense search** (+0.265 hit@1). MiniLM is English-only (0/4 German questions
+  vs 4/4) and truncates the 1,500-character chunks at 256 tokens. **With the reranker in place, the
+  embedding model no longer makes a detectable difference** (+0.029, one question).
+- **Fusion's effect is mostly within noise** at this sample size. The one detectable case: BM25 rescues
+  evidence a weak dense model misses (+0.118 hit@5 with MiniLM).
+- **The reranker costs ≈1.9 s per query** after warm-up — about 40× the retrieval before it.
+
+Limitations: 34 questions means one question is 2.9 points and only large effects are detectable;
+one corpus in one domain; retrieval quality, not answer quality. Full tables, per-category results
+and raw reports: [`results/ablation/`](results/ablation/).
+
+Reproduce on Colab with [`notebooks/colab_ablation.ipynb`](notebooks/colab_ablation.ipynb), or locally:
+
+```bash
+python -m app.evaluation.ablation --workspace ablation-bge-m3 \
+  --ingest samples/eval/merck-ar25-group-info.pdf samples/eval/merck-ar25-group-figures.pdf \
+           samples/eval/merck-ar25-financial-statements.pdf \
+  --cases samples/eval/merck_cases.json
+python -m app.evaluation.compare_ablations results/ablation/minilm.json results/ablation/bge-m3.json
+```
 
 ---
 
@@ -370,9 +423,12 @@ app/
   retrieval/    Qdrant store, BM25 index, RRF fusion, cross-encoder reranker
   sql_engine/   sqlglot AST validator, sandboxed async executor
   ingestion/    Docling PDF, Pillow image, DuckDB tabular loaders, schema reflection
-  evaluation/   RAG-Triad benchmark harness
+  evaluation/   RAG-Triad benchmark, retrieval ablation, bootstrap statistics, report comparison
   core/         settings, structured JSON logging, atomic file writes, DuckDB helpers
 tests/          unit, integration and end-to-end suites
+samples/eval/   annual-report question set (PDFs downloaded separately)
+results/        committed ablation results
+notebooks/      Colab driver for GPU ablation runs
 ```
 
 ## Operational notes
