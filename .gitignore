@@ -21,3 +21,6 @@ CLAUDE.md
 # OS
 .DS_Store
 Claude outputs/
+
+# Third-party evaluation PDFs: download them with the links in samples/eval/README.md
+samples/eval/*.pdf

@@ -1,0 +1,518 @@
+[
+  {
+    "id": "01-table-net-sales",
+    "question": "What were the Group's net sales in 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-financial-statements.pdf, Page 2",
+      "merck-ar25-group-figures.pdf, Page 1",
+      "merck-ar25-group-figures.pdf, Page 2",
+      "merck-ar25-group-figures.pdf, Page 3",
+      "merck-ar25-group-info.pdf, Page 20",
+      "merck-ar25-group-info.pdf, Page 21"
+    ],
+    "reference_answer": "Net sales were EUR 21,102 million in 2025 (2024: EUR 21,156 million).",
+    "required_values": [
+      "21,102"
+    ],
+    "category": "table"
+  },
+  {
+    "id": "02-table-rnd-costs",
+    "question": "How much were research and development costs in the 2025 income statement?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-financial-statements.pdf, Page 2",
+      "merck-ar25-group-figures.pdf, Page 3"
+    ],
+    "reference_answer": "Research and development costs were EUR 2,415 million in 2025.",
+    "required_values": [
+      "2,415"
+    ],
+    "category": "table"
+  },
+  {
+    "id": "03-table-eps",
+    "question": "What was basic earnings per share in 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-financial-statements.pdf, Page 2",
+      "merck-ar25-group-figures.pdf, Page 1",
+      "merck-ar25-group-figures.pdf, Page 4"
+    ],
+    "reference_answer": "Basic earnings per share were EUR 6.00 (2024: EUR 6.39).",
+    "required_values": [
+      "6.00"
+    ],
+    "category": "table"
+  },
+  {
+    "id": "04-table-cash",
+    "question": "How much cash and cash equivalents did the Group hold at the end of 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-financial-statements.pdf, Page 4",
+      "merck-ar25-financial-statements.pdf, Page 5",
+      "merck-ar25-group-figures.pdf, Page 6",
+      "merck-ar25-group-figures.pdf, Page 8"
+    ],
+    "reference_answer": "Cash and cash equivalents were EUR 2,740 million on December 31, 2025.",
+    "required_values": [
+      "2,740"
+    ],
+    "category": "table"
+  },
+  {
+    "id": "05-table-investing-cf",
+    "question": "What was the investing cash flow in 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-financial-statements.pdf, Page 5"
+    ],
+    "reference_answer": "Investing cash flow was EUR -4,261 million in 2025.",
+    "required_values": [
+      "4,261"
+    ],
+    "category": "table"
+  },
+  {
+    "id": "06-table-goodwill",
+    "question": "How much goodwill was on the balance sheet at December 31, 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-financial-statements.pdf, Page 4",
+      "merck-ar25-group-figures.pdf, Page 6"
+    ],
+    "reference_answer": "Goodwill was EUR 17,934 million at December 31, 2025.",
+    "required_values": [
+      "17,934"
+    ],
+    "category": "table"
+  },
+  {
+    "id": "07-table-net-debt",
+    "question": "What was net financial debt at the end of 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-figures.pdf, Page 8",
+      "merck-ar25-group-figures.pdf, Page 11"
+    ],
+    "reference_answer": "Net financial debt was EUR 8,619 million (about EUR 8.6 billion).",
+    "required_values": [
+      "8"
+    ],
+    "category": "table"
+  },
+  {
+    "id": "08-table-apac",
+    "question": "How much net sales did the Asia-Pacific region generate in 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-figures.pdf, Page 2"
+    ],
+    "reference_answer": "Asia-Pacific generated net sales of EUR 6,936 million, 33% of the Group.",
+    "required_values": [
+      "6,936"
+    ],
+    "category": "table"
+  },
+  {
+    "id": "09-table-electronics",
+    "question": "What were the net sales of the Electronics business sector in 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-figures.pdf, Page 2"
+    ],
+    "reference_answer": "Electronics net sales were EUR 3,515 million in 2025, down 7.1%.",
+    "required_values": [
+      "3,515"
+    ],
+    "category": "table"
+  },
+  {
+    "id": "10-table-equity-ratio-2021",
+    "question": "What was the equity ratio at the end of 2021?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-figures.pdf, Page 10"
+    ],
+    "reference_answer": "The equity ratio was 47.2% on December 31, 2021.",
+    "required_values": [
+      "47.2"
+    ],
+    "category": "table"
+  },
+  {
+    "id": "11-table-bonds",
+    "question": "How much of the financial debt consisted of bonds at the end of 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-figures.pdf, Page 8"
+    ],
+    "reference_answer": "Bonds amounted to EUR 9,073 million at December 31, 2025.",
+    "required_values": [
+      "9,073"
+    ],
+    "category": "table"
+  },
+  {
+    "id": "12-text-tax-rate",
+    "question": "What was the Group's tax rate in 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-figures.pdf, Page 4"
+    ],
+    "reference_answer": "Income tax of EUR 693 million resulted in a tax rate of 20.9% (2024: 21.2%).",
+    "required_values": [
+      "20.9"
+    ],
+    "category": "text"
+  },
+  {
+    "id": "13-text-dividend",
+    "question": "What dividend per share will be proposed for fiscal 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-figures.pdf, Page 11"
+    ],
+    "reference_answer": "An unchanged dividend of EUR 2.20 per share will be proposed.",
+    "required_values": [
+      "2.20"
+    ],
+    "category": "text"
+  },
+  {
+    "id": "14-text-moodys",
+    "question": "What credit rating has Moody's assigned to the company?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-figures.pdf, Page 9"
+    ],
+    "reference_answer": "Moody's rates the company A3 with a stable outlook.",
+    "required_values": [
+      "A3"
+    ],
+    "category": "text"
+  },
+  {
+    "id": "15-text-borrowing-cost",
+    "question": "What was the average borrowing cost at the end of 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-figures.pdf, Page 9"
+    ],
+    "reference_answer": "The average borrowing cost was 3.1% on December 31, 2025 (2024: 2.2%).",
+    "required_values": [
+      "3.1"
+    ],
+    "category": "text"
+  },
+  {
+    "id": "16-text-restricted-cash",
+    "question": "How much restricted cash was included in cash and cash equivalents?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-figures.pdf, Page 9"
+    ],
+    "reference_answer": "Restricted cash of EUR 412 million was included (2024: EUR 368 million).",
+    "required_values": [
+      "412"
+    ],
+    "category": "text"
+  },
+  {
+    "id": "17-text-darmstadt-capex",
+    "question": "How much was spent on expanding the Darmstadt site in 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-figures.pdf, Page 7"
+    ],
+    "reference_answer": "EUR 255 million was invested in expanding the Darmstadt site.",
+    "required_values": [
+      "255"
+    ],
+    "category": "text"
+  },
+  {
+    "id": "18-text-usd-bond",
+    "question": "How big was the U.S. dollar bond issued in August 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-figures.pdf, Page 7",
+      "merck-ar25-group-info.pdf, Page 18"
+    ],
+    "reference_answer": "The Group issued a USD 4,000 million (USD 4 billion) bond in August 2025, about EUR 3,386 million.",
+    "required_values": [
+      "4"
+    ],
+    "category": "text"
+  },
+  {
+    "id": "19-para-family-stake",
+    "question": "What share of the company does the founding family own?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-info.pdf, Page 1"
+    ],
+    "reference_answer": "The founding family holds a 70.274% stake via E. Merck KG.",
+    "required_values": [
+      "70.274"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "id": "20-para-founded",
+    "question": "When was the company established?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-info.pdf, Page 1"
+    ],
+    "reference_answer": "It was established in 1668.",
+    "required_values": [
+      "1668"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "id": "21-para-ceo",
+    "question": "Who chairs the Executive Board?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-info.pdf, Page 1"
+    ],
+    "reference_answer": "Belén Garijo is Chair of the Executive Board and CEO.",
+    "required_values": [
+      "Garijo"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "id": "22-para-erbitux",
+    "question": "How much did the best-selling oncology drug sell in 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-info.pdf, Page 5"
+    ],
+    "reference_answer": "Erbitux (cetuximab) sold EUR 1,176 million in 2025.",
+    "required_values": [
+      "1,176"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "id": "23-para-mavenclad",
+    "question": "What were the 2025 sales of the oral multiple sclerosis drug?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-info.pdf, Page 7"
+    ],
+    "reference_answer": "Mavenclad had net sales of EUR 1,194 million in 2025.",
+    "required_values": [
+      "1,194"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "id": "24-para-surface-sale",
+    "question": "For how much was the Surface Solutions business sold?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-info.pdf, Page 11"
+    ],
+    "reference_answer": "It was sold for EUR 669 million after purchase price adjustments, closing July 31, 2025.",
+    "required_values": [
+      "669"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "id": "25-para-mygpt",
+    "question": "How many employees use the internal generative AI platform every month?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-info.pdf, Page 16"
+    ],
+    "reference_answer": "myGPT Suite has more than 32,000 active users per month.",
+    "required_values": [
+      "32,000"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "id": "26-para-rnd-staff",
+    "question": "How many people worked in research and development in 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-info.pdf, Page 26"
+    ],
+    "reference_answer": "Around 6,500 employees worked in R&D and related support functions.",
+    "required_values": [
+      "6,500"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "id": "27-para-launch-center",
+    "question": "How much did the Launch and Technology Center in Darmstadt cost?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-info.pdf, Page 30"
+    ],
+    "reference_answer": "The Launch and Technology Center was a EUR 160 million investment, inaugurated in September 2025.",
+    "required_values": [
+      "160"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "id": "28-para-pipeline",
+    "question": "Which clinical phase is enpatoran in for systemic lupus erythematosus?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-info.pdf, Page 34"
+    ],
+    "reference_answer": "Enpatoran is in Phase II for systemic lupus erythematosus.",
+    "required_values": [
+      "Phase II"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "id": "29-para-new-kpi",
+    "question": "Which indicator replaces operating cash flow as a key performance indicator from 2026?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-info.pdf, Page 22"
+    ],
+    "reference_answer": "Free cash flow replaces operating cash flow as a KPI from fiscal 2026.",
+    "required_values": [
+      "free cash flow"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "id": "30-para-megasite",
+    "question": "Where is the largest Semiconductor Solutions megasite?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-info.pdf, Page 10",
+      "merck-ar25-group-figures.pdf, Page 7"
+    ],
+    "reference_answer": "In Kaohsiung, Taiwan, inaugurated in December 2025.",
+    "required_values": [
+      "Kaohsiung"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "id": "31-de-net-sales",
+    "question": "Wie hoch war der Umsatz des Konzerns im Jahr 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-financial-statements.pdf, Page 2",
+      "merck-ar25-group-figures.pdf, Page 1",
+      "merck-ar25-group-figures.pdf, Page 2",
+      "merck-ar25-group-figures.pdf, Page 3",
+      "merck-ar25-group-info.pdf, Page 20",
+      "merck-ar25-group-info.pdf, Page 21"
+    ],
+    "reference_answer": "Net sales were EUR 21,102 million in 2025.",
+    "required_values": [
+      "21,102"
+    ],
+    "category": "cross-language"
+  },
+  {
+    "id": "32-de-dividend",
+    "question": "Welche Dividende je Aktie wird für das Geschäftsjahr 2025 vorgeschlagen?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-figures.pdf, Page 11"
+    ],
+    "reference_answer": "EUR 2.20 per share.",
+    "required_values": [
+      "2.20"
+    ],
+    "category": "cross-language"
+  },
+  {
+    "id": "33-de-family-stake",
+    "question": "Wie viel Prozent des Unternehmens hält die Gründerfamilie?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-info.pdf, Page 1"
+    ],
+    "reference_answer": "70.274%.",
+    "required_values": [
+      "70.274"
+    ],
+    "category": "cross-language"
+  },
+  {
+    "id": "34-de-cork-plant",
+    "question": "Wie viel wurde in die Filterfabrik im Blarney Business Park in Cork investiert?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [
+      "merck-ar25-group-info.pdf, Page 4"
+    ],
+    "reference_answer": "Around EUR 150 million.",
+    "required_values": [
+      "150"
+    ],
+    "category": "cross-language"
+  },
+  {
+    "id": "35-none-forecast",
+    "question": "What net sales does the company forecast for 2026?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [],
+    "reference_answer": "The documents provided do not contain the 2026 forecast.",
+    "required_values": [],
+    "category": "unanswerable"
+  },
+  {
+    "id": "36-none-share-price",
+    "question": "What was the share price at the end of 2025?",
+    "modality": "document",
+    "expected_route": "doc_search",
+    "golden_anchors": [],
+    "reference_answer": "The documents provided do not contain the share price.",
+    "required_values": [],
+    "category": "unanswerable"
+  }
+]
