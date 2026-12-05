@@ -2,8 +2,8 @@
 
 Retrieval-augmented generation over an enterprise's own material: PDFs (including their
 tables and figures), standalone images, CSV/Parquet tables and the SQL warehouse built
-from them. Questions are routed to the engine that can answer them — document search,
-text-to-SQL, visual search, or a multi-hop combination — and every answer is returned
+from them. Questions are routed to the engine that can answer them - document search,
+text-to-SQL, visual search, or a multi-hop combination - and every answer is returned
 with citation anchors pointing at the exact page, section, table or figure it came from.
 
 Built with FastAPI, Docling, Qdrant, DuckDB, sqlglot, sentence-transformers and
@@ -41,7 +41,7 @@ OPENAI_BASE_URL=http://localhost:11434/v1
 ```
 
 Swap in `ANTHROPIC_API_KEY=sk-ant-…` instead for a hosted model and full multimodal
-support — local models here read text only, and images are dropped with a note.
+support - local models here read text only, and images are dropped with a note.
 
 ---
 
@@ -91,15 +91,15 @@ with `enable_external_access=false` and a 3-second interrupt.
 
 ## Evaluation: which retrieval components actually help?
 
-Every retrieval component here — dense search, BM25, Reciprocal Rank Fusion, the cross-encoder
-reranker, CLIP — is a design choice that costs latency and complexity. The ablation in
+Every retrieval component here - dense search, BM25, Reciprocal Rank Fusion, the cross-encoder
+reranker, CLIP - is a design choice that costs latency and complexity. The ablation in
 `app/evaluation/ablation.py` switches them on one at a time and measures what each adds.
 
 **Setup.** 36 questions (34 answerable) over three sections of the Merck KGaA 2025 Annual Report
 (54 pages, English, table-heavy): exact figures from tables, figures in running text, paraphrased
 questions, German questions over English text, and two the documents cannot answer
 ([`samples/eval/`](samples/eval/)). The metric is whether a correct page is among the 5 passages
-handed to the generator. Retrieval only — no LLM is involved. Run on a Colab T4 GPU with two text
+handed to the generator. Retrieval only - no LLM is involved. Run on a Colab T4 GPU with two text
 embedding models: `all-MiniLM-L6-v2` (small, English-only) and `bge-m3` (multilingual).
 
 | configuration (bge-m3) | hit@1 [95% CI] | hit@5 [95% CI] | median latency |
@@ -120,7 +120,7 @@ zero are treated as real:
   embedding model no longer makes a detectable difference** (+0.029, one question).
 - **Fusion's effect is mostly within noise** at this sample size. The one detectable case: BM25 rescues
   evidence a weak dense model misses (+0.118 hit@5 with MiniLM).
-- **The reranker costs ≈1.9 s per query** after warm-up — about 40× the retrieval before it.
+- **The reranker costs ≈1.9 s per query** after warm-up - about 40× the retrieval before it.
 
 Limitations: 34 questions means one question is 2.9 points and only large effects are detectable;
 one corpus in one domain; retrieval quality, not answer quality. Full tables, per-category results
@@ -179,7 +179,7 @@ Interactive API docs are at `http://127.0.0.1:8000/docs`.
 
 ## Web page
 
-A two-column page — files on the left, questions and answers on the right — ships with the
+A two-column page - files on the left, questions and answers on the right - ships with the
 project. One command starts the API and the page together:
 
 ```bash
@@ -374,7 +374,7 @@ curl http://127.0.0.1:8000/api/v1/health
 ```
 
 Reports Qdrant connectivity and collections, DuckDB table count, BM25 document count, and
-the configured models and LLM provider — without loading any models.
+the configured models and LLM provider - without loading any models.
 
 ---
 
@@ -446,5 +446,5 @@ notebooks/      Colab driver for GPU ablation runs
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).
 ```

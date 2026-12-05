@@ -1,10 +1,10 @@
-# Retrieval ablation — Merck annual report, Colab T4
+# Retrieval ablation - Merck annual report, Colab T4
 
 Produced by `notebooks/colab_ablation.ipynb` at commit `87e4f05`.
 
 | | |
 |---|---|
-| Question set | `samples/eval/merck_cases.json` — 36 questions, 34 answerable (2 unanswerable are skipped) |
+| Question set | `samples/eval/merck_cases.json` - 36 questions, 34 answerable (2 unanswerable are skipped) |
 | Corpus | 3 sections of the Merck KGaA 2025 Annual Report, 54 pages (see `samples/eval/README.md`) |
 | Hardware | Google Colab, NVIDIA T4 GPU (`EMBEDDING_DEVICE=cuda`) |
 | Reranker | `BAAI/bge-reranker-large`, top 25 fused candidates → top 5 |
@@ -37,10 +37,10 @@ Latency is per search, after one untimed warm-up search, so model loading is not
 
 | change | embedding | Δ hit@1 | Δ hit@5 | Δ MRR@5 |
 |---|---|---|---|---|
-| dense → dense+bm25 | MiniLM | +0.088 [−0.059, +0.235] | +0.118 [+0.029, +0.235] \* | +0.117 [+0.018, +0.219] \* |
-| dense → dense+bm25 | bge-m3 | −0.029 [−0.118, +0.059] | +0.029 [+0.000, +0.088] | −0.003 [−0.069, +0.057] |
-| bm25 → dense+bm25 | MiniLM | −0.088 [−0.206, +0.029] | −0.059 [−0.147, +0.000] | −0.064 [−0.144, +0.012] |
-| bm25 → dense+bm25 | bge-m3 | +0.059 [−0.088, +0.235] | +0.000 [−0.118, +0.118] | +0.050 [−0.069, +0.169] |
+| dense → dense+bm25 | MiniLM | +0.088 [-0.059, +0.235] | +0.118 [+0.029, +0.235] \* | +0.117 [+0.018, +0.219] \* |
+| dense → dense+bm25 | bge-m3 | -0.029 [-0.118, +0.059] | +0.029 [+0.000, +0.088] | -0.003 [-0.069, +0.057] |
+| bm25 → dense+bm25 | MiniLM | -0.088 [-0.206, +0.029] | -0.059 [-0.147, +0.000] | -0.064 [-0.144, +0.012] |
+| bm25 → dense+bm25 | bge-m3 | +0.059 [-0.088, +0.235] | +0.000 [-0.118, +0.118] | +0.050 [-0.069, +0.169] |
 | dense+bm25 → + rerank | MiniLM | **+0.382 [+0.206, +0.559] \*** | +0.088 [+0.000, +0.206] | +0.251 [+0.127, +0.379] \* |
 | dense+bm25 → + rerank | bge-m3 | **+0.265 [+0.088, +0.441] \*** | +0.059 [+0.000, +0.147] | +0.167 [+0.054, +0.279] \* |
 | + rerank → + CLIP visual (full) | both | +0.000 | +0.000 | +0.000 |
@@ -50,8 +50,8 @@ Latency is per search, after one untimed warm-up search, so model loading is not
 | configuration | Δ hit@1 | Δ hit@5 | Δ MRR@5 |
 |---|---|---|---|
 | dense | **+0.265 [+0.088, +0.441] \*** | +0.147 [+0.000, +0.294] | +0.234 [+0.088, +0.378] \* |
-| bm25 | +0.000 (identical — BM25 does not use embeddings) | +0.000 | +0.000 |
-| dense+bm25 | +0.147 [−0.029, +0.324] | +0.059 [−0.059, +0.176] | +0.114 [−0.005, +0.230] |
+| bm25 | +0.000 (identical - BM25 does not use embeddings) | +0.000 | +0.000 |
+| dense+bm25 | +0.147 [-0.029, +0.324] | +0.059 [-0.059, +0.176] | +0.114 [-0.005, +0.230] |
 | dense+bm25+rerank | +0.029 [+0.000, +0.088] | +0.029 [+0.000, +0.088] | +0.029 [+0.000, +0.088] |
 
 ## By question category (hit@1 / hit@5)
@@ -74,7 +74,7 @@ Latency is per search, after one untimed warm-up search, so model loading is not
 | paraphrase (12) | 0.92 / 1.00 | 0.83 / 1.00 | 0.92 / 1.00 | 0.92 / 1.00 | 0.92 / 1.00 |
 | cross-language (4) | 1.00 / 1.00 | 0.25 / 0.50 | 0.50 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
 
-Categories have 4–12 questions each; read them as a description of where failures happen, not as measured effects.
+Categories have 4-12 questions each; read them as a description of where failures happen, not as measured effects.
 
 ## Findings
 
@@ -87,10 +87,10 @@ Categories have 4–12 questions each; read them as a description of where failu
    not detected. The reranker recovers MiniLM's mistakes as long as the right chunk is among the 25 candidates.
 4. **Hybrid fusion's effect is mostly not resolvable here.** Adding BM25 to a weak dense model (MiniLM)
    detectably improves hit@5 (+0.118), i.e. it rescues evidence dense search missed. Every other fusion
-   comparison — including MiniLM fusion scoring below BM25 alone (−0.088) — has an interval spanning zero.
+   comparison - including MiniLM fusion scoring below BM25 alone (-0.088) - has an interval spanning zero.
 5. **CLIP visual search changes nothing** on this text-only question set.
-6. **The reranker's cost is real, not a measurement artefact.** After a warm-up, it still takes ≈1.8–1.9 s
-   median per query on a T4 — about 40× the retrieval before it. bge-reranker-large (~560M parameters)
+6. **The reranker's cost is real, not a measurement artefact.** After a warm-up, it still takes ≈1.8-1.9 s
+   median per query on a T4 - about 40× the retrieval before it. bge-reranker-large (~560M parameters)
    scores 25 candidates of up to 512 tokens per query, which is in line with that. The quality gain is the
    largest in the table; whether it is worth ~2 s depends on the application.
 

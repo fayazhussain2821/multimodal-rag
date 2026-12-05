@@ -27,7 +27,7 @@ curl -L -o samples/eval/merck-ar25-financial-statements.pdf \
 | `table` | 11 | Exact figures that live only in financial tables |
 | `text` | 7 | Figures stated in running text |
 | `paraphrase` | 12 | Questions worded differently from the source (e.g. "best-selling oncology drug" for Erbitux) |
-| `cross-language` | 4 | German questions over English text — keyword search cannot match these |
+| `cross-language` | 4 | German questions over English text - keyword search cannot match these |
 | `unanswerable` | 2 | Not covered by these documents; skipped by the retrieval ablation |
 
 Page numbers in `golden_anchors` are the page of the PDF file (1 = first page), not the page number
